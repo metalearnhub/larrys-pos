@@ -21,6 +21,12 @@ button{cursor:pointer;border:0;background:none}
 h1,h2,h3{margin:0;line-height:1.05;text-wrap:balance}
 .an{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01em}
 .mut{color:var(--mut)}.nw{white-space:nowrap}
+:root.beta{--red:light-dark(#0b6e75,#3fc2c9);--redd:#08545a;--bg:light-dark(#e9f4f2,#0f1a1b);--card:light-dark(#f7fcfb,#172526);--line:light-dark(#bfdcd8,#28403f);--soft:light-dark(#dcefec,#1e3132)}
+:root.beta .top::after{background:radial-gradient(circle at 10px 0,var(--red) 9px,transparent 10px) 0 0/20px 12px repeat-x}
+.top .logo{white-space:nowrap}
+.betatag{display:none;background:#ffd23f;color:#1b1b1b;font-weight:700;font-size:12px;padding:2px 8px;border-radius:6px;margin-left:6px;vertical-align:4px;font-family:Poppins,sans-serif;text-shadow:none}
+:root.beta .betatag{display:inline-block}
+.betabar{display:none}:root.beta .betabar{display:block;background:#ffd23f;color:#1b1b1b;text-align:center;font-size:13px;font-weight:600;padding:4px 10px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
@@ -52,12 +58,13 @@ section[data-v]{display:none}section[data-v].on{display:block}
 </style>
 <header class="top">
   <button class="ib" data-act="drawer" aria-label="Open menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  <div><div class="logo">Larry's</div><div class="ttl" id="vTitle">Sell</div></div>
+  <div><div class="logo">Larry's<span class="betatag">BETA</span></div><div class="ttl" id="vTitle">Sell</div></div>
   <div class="sp"></div>
   <span class="pill"><i id="net" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#fff8;margin-right:6px;vertical-align:1px"></i><span id="clock"></span></span>
   <button class="ib ordbtn" data-act="go" data-v="orders" aria-label="Order queue"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><b id="actCount" hidden>0</b></button>
 </header>
 
+<div class="betabar">Beta · test version · sales here are not real and never reach the live register</div>
 <div class="drawer" id="drawer"><div class="scrim" data-act="drawer"></div>
 <nav aria-label="Main">
   <div class="logo">Larry's</div>
@@ -235,7 +242,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .login button{width:100%;min-height:58px;border-radius:16px;background:#2a1b14;color:#fff;font-weight:700;font-size:18px;margin-top:10px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<div class="login" id="login"><form id="lForm" autocomplete="off"><div class="logo">Larry's</div><div style="font-weight:600;letter-spacing:.02em">Specialty Sandwich House · POS</div><div class="pic" id="lPic"></div><p id="lMsg" style="margin:8px 0 0"></p><input id="lPass" type="password" placeholder="Shop passcode" aria-label="Shop passcode" autocapitalize="off"><button id="lBtn">Open register</button></form></div>
+<div class="login" id="login"><form id="lForm" autocomplete="off"><div class="logo">Larry's<span class="betatag">BETA</span></div><div style="font-weight:600;letter-spacing:.02em">Specialty Sandwich House · POS</div><div class="pic" id="lPic"></div><p id="lMsg" style="margin:8px 0 0"></p><input id="lPass" type="password" placeholder="Shop passcode" aria-label="Shop passcode" autocapitalize="off"><button id="lBtn">Open register</button></form></div>
 
 <script>
 {
@@ -292,10 +299,12 @@ let ordF={day:today(),st:'active'},rng={k:'today',a:'',b:''};
 let unlocked=false;try{unlocked=sessionStorage.getItem('lp_admin')==='1'&&!!sessionStorage.getItem('lp_apin')}catch(e){}
 
 /* storage: Supabase (RPC behind shop passcode) + offline cache and outbox on this phone */
-const SB='https://qbubwemdvwflxvxwesrl.supabase.co/rest/v1/rpc/',KEY='sb_publishable_zoqPKy4LSecdPN8d0M0mug_Rrejb0XR',LS='larrys_pos_v2';
+const PROD_HOSTS=['larrys-pos.vercel.app'],BETA=!PROD_HOSTS.includes(location.hostname),FN=BETA?'lpb_':'lp_';
+if(BETA){document.documentElement.classList.add('beta');document.querySelector('meta[name=theme-color]').content='#0b6e75'}
+const SB='https://qbubwemdvwflxvxwesrl.supabase.co/rest/v1/rpc/',KEY='sb_publishable_zoqPKy4LSecdPN8d0M0mug_Rrejb0XR',LS=BETA?'larrys_pos_beta':'larrys_pos_v2';
 let C={rows:{},config:{},since:null,outbox:[]},online=null;
 let PASS='',APIN='';try{PASS=localStorage.getItem('lp_pass')||'';APIN=sessionStorage.getItem('lp_apin')||''}catch(e){}
-async function rpc(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch(_){}const e=new Error(m);e.status=r.status;throw e}return t?JSON.parse(t):null}
+async function rpc(fn,body){const r=await fetch(SB+fn.replace(/^lp_/,FN),{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch(_){}const e=new Error(m);e.status=r.status;throw e}return t?JSON.parse(t):null}
 function save(){try{localStorage.setItem(LS,JSON.stringify(C))}catch(e){}}
 function load(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.rows)C={...C,...j}}catch(e){}}
 function applyCfg(name,d){if(name==='menu')MENU=d&&Array.isArray(d.items)&&d.items.length?d.items:DEF_MENU.map(x=>({...x}));if(name==='stock')STOCK=d&&d.counts?d:{day:'',counts:{}}}
