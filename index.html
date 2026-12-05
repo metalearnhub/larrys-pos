@@ -119,6 +119,21 @@ section[data-v]{display:none}section[data-v].on{display:block}
 <style>
 .card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px}
 .oc{display:grid;gap:8px;margin-bottom:12px}
+.oc.s-new{border-left:10px solid var(--mus)}.oc.s-prep{border-left:10px solid var(--blu)}.oc.s-ready{border:3px solid var(--grn);border-left-width:10px;background:color-mix(in srgb,var(--grn) 12%,var(--card))}.oc.s-done{opacity:.85}
+.callme{background:var(--grn);color:#fff;font-weight:700;border-radius:10px;padding:6px 12px;text-align:center;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.7}}
+.nmrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cname{font-family:Anton,Impact,sans-serif;font-size:clamp(24px,7vw,32px);line-height:1.1;padding:6px 14px;border-radius:14px;background:var(--mus);color:#2a1b14;max-width:100%;overflow-wrap:anywhere;text-align:left}
+.s-prep .cname{background:var(--blu);color:#fff}.s-ready .cname{background:var(--grn);color:#fff}.s-void .cname,.s-done .cname{background:var(--soft);color:var(--ink)}
+.addname{min-height:48px;padding:0 16px;border-radius:14px;border:3px dashed var(--red);color:var(--red);font-weight:700;font-size:16px}
+.cash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cash button{min-height:56px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:700;font-size:19px}
+.cash button.on{background:var(--grn);border-color:var(--grn);color:#fff}
+.cash button.ex{background:var(--ink);color:var(--bg);border-color:var(--ink);font-size:16px}
+.warn{background:color-mix(in srgb,var(--red) 14%,var(--card));border:2px solid var(--red);border-radius:12px;padding:8px 12px;font-size:15px}
+.st.bal{background:#d12b37;color:#fff}.chg.short{color:#d12b37}.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.acts .main{grid-column:1/-1;min-height:54px;font-size:17px}.st.owe{background:#ff8a00;color:#fff}
+.paybox{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px;display:grid;gap:10px}
+.bigchg{font-family:Anton,Impact,sans-serif;font-size:26px;color:var(--grn);line-height:1.1}.bigchg.short{color:var(--red)}
 .oc .h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .ono{font-family:Anton,Impact,sans-serif;font-size:26px;line-height:1}
 .st{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--soft)}
@@ -371,42 +386,45 @@ function renderSheet(){
  const{sub,d,total}=calc();const ch=(k,arr,act)=>`<div class="wrapc">${arr.map(([v,t])=>`<button class="chip ${sel[k]===v?'on':''}" data-act="${act}" data-v="${esc(v)}">${esc(t)}</button>`).join('')}</div>`;
  const lines=cart.length?cart.map(l=>`<div class="ln"><div class="a"><div class="nm"><b>${esc(l.code)}</b> ${esc(l.name)}<div class="mut" style="font-size:14px">${peso(l.price)} each${l.mods.length?' · '+esc(l.mods.join(', ')):''}</div></div><div class="stp"><button data-act="qm" data-v="${l.k}" aria-label="Less">−</button><b>${l.qty}</b><button data-act="qp" data-v="${l.k}" aria-label="More">+</button></div></div>${l.cat==='Sandwich'?`<button class="mut" style="font-size:14px;min-height:36px;font-weight:600" data-act="lnOpen" data-v="${l.k}">${open.has(l.k)?'Hide options':'Options (no onions, toasted…)'}</button>${open.has(l.k)?`<div class="mo">${MODS.map(m=>`<button class="mc ${l.mods.includes(m)?'on':''}" data-act="mod" data-v="${l.k}|${esc(m)}">${esc(m)}</button>`).join('')}</div>`:''}`:''}</div>`).join(''):sandwichEmpty('Nothing yet. Tap a sandwich to add it.');
  const tender=parseFloat(sel.tender)||0;
- $('#sheetBd').innerHTML=`${lines}
- <div class="fld">Customer name or table<input id="fCust" data-in="customer" value="${esc(sel.customer)}" placeholder="Optional" autocomplete="off"></div>
+ $('#sheetBd').innerHTML=`<div class="paybox"><div class="lab" style="margin:0">Payment · total <span class="nw">${peso(total)}</span></div>${ch('pay',PAYS.map(p=>[p,p==='Unpaid'?'Pay later':p]),'pay')}
+ ${sel.pay==='Cash'&&cart.length?`<div class="lab" style="margin:0">Cash received</div><div class="cash"><button class="ex ${num(sel.tender)===total?'on':''}" data-act="tender" data-v="${total}">Exact ₱${total}</button>${denoms(total).map(v=>`<button class="${num(sel.tender)===v?'on':''}" data-act="tender" data-v="${v}">₱${v}</button>`).join('')}</div><input class="inp" inputmode="decimal" id="fTender" data-in="tender" value="${esc(sel.tender)}" placeholder="Other amount"><div id="chg2" class="bigchg ${tender&&tender<total?'short':''}">${tender?(tender>=total?'Change ₱'+(Math.round((tender-total)*100)/100):'Short ₱'+(Math.round((total-tender)*100)/100)):''}</div><div id="oweBox">${oweHtml(total,tender)}</div>`:''}
+ ${sel.pay==='GCash'?`<div class="fld">GCash reference no. <span class="mut" style="font-weight:500">(from the customer's GCash receipt, optional)</span><input inputmode="numeric" data-in="gref" value="${esc(sel.gref)}" placeholder="e.g. 1009 123 456789" autocomplete="off"></div><p class="mut" style="font-size:14px;margin:-6px 0 0">Check the amount landed in the GCash app before handing over the order.</p>`:''}
+</div>
+ <div class="fld">Customer name (to call them)<input id="fCust" data-in="customer" value="${esc(sel.customer)}" placeholder="Ask: &quot;Name po?&quot;" autocomplete="off"></div>
+ ${lines}
  <div><div class="lab">Order type</div>${ch('channel',CHANNELS.map(c=>[c,c]),'chan')}</div>
  <div><div class="lab">Discount</div>${ch('disc',[['none','None'],['sc','Senior / PWD 20%'],['amt','₱ off'],['pct','% off']],'disc')}${sel.disc==='amt'||sel.disc==='pct'?`<input class="inp mt" inputmode="decimal" data-in="discVal" value="${esc(sel.discVal)}" placeholder="${sel.disc==='amt'?'Amount in pesos':'Percent'}">`:''}</div>
- <div><div class="lab">Payment</div>${ch('pay',PAYS.map(p=>[p,p==='Unpaid'?'Pay later':p]),'pay')}</div>
- ${sel.pay==='Cash'?`<div><div class="lab">Cash received</div><div class="wrapc"><button class="chip" data-act="tender" data-v="${total}">Exact</button>${[100,200,500,1000].filter(v=>v>=total||v>=500).map(v=>`<button class="chip ${num(sel.tender)===v?'on':''}" data-act="tender" data-v="${v}">₱${v}</button>`).join('')}</div><input class="inp mt" inputmode="decimal" id="fTender" data-in="tender" value="${esc(sel.tender)}" placeholder="Or type amount"></div>`:''}
- ${sel.pay==='GCash'?`<div class="fld">GCash reference no. <span class="mut" style="font-weight:500">(from the customer's GCash receipt, optional)</span><input inputmode="numeric" data-in="gref" value="${esc(sel.gref)}" placeholder="e.g. 1009 123 456789" autocomplete="off"></div><p class="mut" style="font-size:14px;margin:-6px 0 0">Check the amount landed in the GCash app before handing over the order.</p>`:''}
  <div class="fld">Order note<input data-in="note" value="${esc(sel.note)}" placeholder="e.g. pick up 3pm, extra napkins" autocomplete="off"></div>
  <details ${sel.back?'open':''}><summary class="lab" style="cursor:pointer;min-height:40px">Record a past sale (backfill)</summary>${unlocked?`<div class="fld">Date and time of the sale<input type="datetime-local" data-in="back" value="${esc(sel.back)}"></div><p class="mut" style="font-size:14px;margin:6px 0 0">Leave empty for a live sale. Past sales are saved as completed.</p>`:`<p class="mut" style="font-size:14px">Admin only. <button class="btn sm" data-act="unlock">Unlock</button></p>`}</details>`;
  $('#sheetFt').innerHTML=`<div class="tot"><span class="mut">Subtotal</span><span class="nw">${peso(sub)}</span>${d?`<span class="mut">Discount</span><span class="nw">−${peso(d)}</span>`:''}<span class="g">Total</span><span class="g nw">${peso(total)}</span></div>
- <div id="chg" class="chg">${sel.pay==='Cash'&&tender?(tender>=total?'Change: '+peso(tender-total):'Short by '+peso(total-tender)):''}</div>
+ <div id="chg" class="chg ${sel.pay==='Cash'&&tender&&tender<total?'short':''}">${sel.pay==='Cash'&&tender?(tender>=total?'Change: '+peso(tender-total):'Short '+peso(total-tender)+' · saved as balance to collect'):''}</div>
  <button class="charge mt" data-act="charge" ${cart.length?'':'disabled'}>${sel.back?'Save past sale':'Charge '+peso(total)}</button>`;
 }
 let lockY=0;function lockBody(on){const b=document.body;if(on&&!b.classList.contains('lock')){lockY=window.scrollY;b.style.top=-lockY+'px';b.classList.add('lock')}else if(!on&&b.classList.contains('lock')){b.classList.remove('lock');b.style.top='';window.scrollTo(0,lockY)}}
 new MutationObserver(()=>lockBody($('#sheet').classList.contains('on')||$('#drawer').classList.contains('on'))).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+function oweHtml(total,t){if(!t||t===total)return'';if(t<total)return `<div class="warn">Customer is short <b>₱${Math.round((total-t)*100)/100}</b>. The order will be saved with a <b>balance to collect</b> later.</div>`;return `<div class="lab" style="margin:4px 0 6px">Do you have change for ₱${Math.round((t-total)*100)/100}?</div><div class="wrapc"><button class="chip ${!sel.chgOwed?'on':''}" data-act="owe" data-v="0">Yes, change given</button><button class="chip ${sel.chgOwed?'on':''}" data-act="owe" data-v="1">No change yet · owe later</button></div>`}
+function denoms(t){const out=[];for(let v=Math.ceil((t+0.01)/100)*100;out.length<4&&v<=t+400;v+=100)out.push(v);if(t%50&&Math.ceil(t/50)*50%100)out.unshift(Math.ceil(t/50)*50);[500,1000].forEach(v=>{if(v>t&&!out.includes(v))out.push(v)});if(t>=1000)[1500,2000].forEach(v=>{if(v>t&&!out.includes(v))out.push(v)});return [...new Set(out)].sort((a,b)=>a-b).slice(0,8)}
 function openCart(){renderSheet();$('#sheet').classList.add('on');$('#sheetBd').scrollTop=0}
-function updChange(){const{total}=calc(),t=parseFloat(sel.tender)||0,el=$('#chg');if(el)el.textContent=sel.pay==='Cash'&&t?(t>=total?'Change: '+peso(t-total):'Short by '+peso(total-t)):''}
+function updChange(){const{total}=calc(),t=parseFloat(sel.tender)||0,el=$('#chg'),e2=$('#chg2'),ob=$('#oweBox');if(ob)ob.innerHTML=oweHtml(total,t);if(e2){e2.textContent=t?(t>=total?'Change ₱'+(Math.round((t-total)*100)/100):'Short ₱'+(Math.round((total-t)*100)/100)):'';e2.classList.toggle('short',!!t&&t<total)}if(el){el.classList.toggle('short',sel.pay==='Cash'&&!!t&&t<total)}if(el)el.textContent=sel.pay==='Cash'&&t?(t>=total?'Change: '+peso(t-total):'Short '+peso(total-t)+' · saved as balance to collect'):''}
 
 async function charge(){
  if(busy||!cart.length)return;const{sub,d,total}=calc(),tender=parseFloat(sel.tender)||0;
- if(sel.pay==='Cash'&&tender&&tender<total){toast('Cash received is less than the total');return}
- let ts=Date.now(),back=false;if(sel.back){const t=new Date(sel.back).getTime();if(!isNaN(t)){ts=t;back=true}}
+  let ts=Date.now(),back=false;if(sel.back){const t=new Date(sel.back).getTime();if(!isNaN(t)){ts=t;back=true}}
+ let bal=0,owe=0;if(sel.pay==='Unpaid')bal=total;else if(sel.pay==='Cash'&&tender){if(tender<total)bal=Math.round((total-tender)*100)/100;else if(tender>total&&sel.chgOwed)owe=Math.round((tender-total)*100)/100}
  const day=dayKey(ts),no=ORDERS.filter(o=>o.day===day).reduce((m,o)=>Math.max(m,num(o.no)),0)+1;
- const o={id:uid(),no,ts,day,items:cart.map(l=>({id:l.id,code:l.code,name:l.name,cat:l.cat,price:l.price,qty:l.qty,mods:l.mods})),sub,discType:sel.disc,disc:d,total,pay:sel.pay,paid:sel.pay!=='Unpaid',gref:sel.pay==='GCash'?sel.gref.trim().slice(0,40):'',tendered:sel.pay==='Cash'?tender:0,change:sel.pay==='Cash'&&tender?Math.round((tender-total)*100)/100:0,channel:sel.channel,customer:sel.customer.trim().slice(0,60),note:sel.note.trim().slice(0,200),status:back?'done':'new',back,created:Date.now()};
+ const o={id:uid(),no,ts,day,items:cart.map(l=>({id:l.id,code:l.code,name:l.name,cat:l.cat,price:l.price,qty:l.qty,mods:l.mods})),sub,discType:sel.disc,disc:d,total,pay:sel.pay,paid:bal<=0,balance:bal,changeOwed:owe,amountPaid:sel.pay==='Unpaid'?0:Math.round((total-bal)*100)/100,gref:sel.pay==='GCash'?sel.gref.trim().slice(0,40):'',tendered:sel.pay==='Cash'?tender:0,change:sel.pay==='Cash'&&tender>total?Math.round((tender-total)*100)/100:0,channel:sel.channel,customer:sel.customer.trim().slice(0,60),note:sel.note.trim().slice(0,200),status:back?'done':'new',back,created:Date.now()};
  busy=true;$('[data-act=charge]').disabled=true;
- try{await put('orders',o);kaching();cart=[];open.clear();Object.assign(sel,{disc:'none',discVal:'',tender:'',customer:'',note:'',gref:'',pay:'Cash'});$('#sheet').classList.remove('on');renderSell();showReceipt(o,true)}
+ try{await put('orders',o);kaching();cart=[];open.clear();Object.assign(sel,{disc:'none',discVal:'',tender:'',customer:'',note:'',gref:'',pay:'Cash',chgOwed:false});$('#sheet').classList.remove('on');renderSell();showReceipt(o,true)}
  catch(e){toast(e&&e.code==='invalid_argument'?'You don\'t have permission to save sales on this app':'Could not save. Check signal and try again.');$('[data-act=charge]').disabled=false}
  finally{busy=false}
 }
-function rText(o){const L=['LARRY\'S Specialty Sandwich House',BIZ.addr,'Order #'+o.no+'  '+fd(o.day)+' '+tm(o.ts),(o.customer?'For: '+o.customer+'  ':'')+o.channel,'--------------------------'];(o.items||[]).forEach(l=>{L.push(l.qty+' x '+l.code+' '+l.name+'  '+peso(l.price*l.qty));if(l.mods&&l.mods.length)L.push('   '+l.mods.join(', '))});L.push('--------------------------');if(num(o.disc))L.push('Discount  -'+peso(o.disc));L.push('TOTAL  '+peso(o.total),'Paid: '+(o.paid?o.pay:'Not yet'));if(o.gref)L.push('GCash ref: '+o.gref);if(num(o.tendered))L.push('Cash '+peso(o.tendered)+'  Change '+peso(o.change));L.push('Thank you! '+BIZ.ig);return L.join('\n')}
+function rText(o){const L=['LARRY\'S Specialty Sandwich House',BIZ.addr,'Order #'+o.no+'  '+fd(o.day)+' '+tm(o.ts),(o.customer?'For: '+o.customer+'  ':'')+o.channel,'--------------------------'];(o.items||[]).forEach(l=>{L.push(l.qty+' x '+l.code+' '+l.name+'  '+peso(l.price*l.qty));if(l.mods&&l.mods.length)L.push('   '+l.mods.join(', '))});L.push('--------------------------');if(num(o.disc))L.push('Discount  -'+peso(o.disc));L.push('TOTAL  '+peso(o.total),'Paid: '+(o.paid?o.pay:'Not yet'));if(o.gref)L.push('GCash ref: '+o.gref);if(!o.paid&&num(o.balance)>0)L.push('BALANCE DUE: '+peso(o.balance));if(num(o.changeOwed)>0)L.push('CHANGE OWED: '+peso(o.changeOwed));if(num(o.tendered))L.push('Cash '+peso(o.tendered)+'  Change '+peso(o.change));L.push('Thank you! '+BIZ.ig);return L.join('\n')}
 function showReceipt(o,fresh){
  modal(`${fresh?`<h2 class="an" style="font-size:30px;color:var(--grn);margin-bottom:10px">${o.back?'Past sale saved':'Order #'+esc(o.no)+' sent'}</h2>`:''}<div class="rc"><div class="logo">Larry's</div><div class="c">Specialty Sandwich House<br>${esc(BIZ.addr)}<br>${esc(BIZ.ig)}</div><hr>
  <div class="r"><b>Order #${esc(o.no)}</b><span>${esc(fd(o.day))} ${esc(tm(o.ts))}</span></div><div class="r"><span>${esc(o.customer||'Guest')}</span><span>${esc(o.channel)}</span></div><hr>
  ${(o.items||[]).map(l=>`<div class="r"><span>${num(l.qty)} × ${esc(l.code)} ${esc(l.name)}</span><span>${peso(num(l.price)*num(l.qty))}</span></div>${l.mods&&l.mods.length?`<div class="c" style="text-align:left;padding-left:18px">${esc(l.mods.join(', '))}</div>`:''}`).join('')}<hr>
  ${num(o.disc)?`<div class="r"><span>Discount</span><span>−${peso(o.disc)}</span></div>`:''}<div class="r big"><span>Total</span><span>${peso(o.total)}</span></div>
- <div class="r"><span>Payment</span><span>${o.paid?esc(o.pay):'Not yet paid'}</span></div>${o.gref?`<div class="r"><span>GCash ref</span><span>${esc(o.gref)}</span></div>`:''}${num(o.tendered)?`<div class="r"><span>Cash / change</span><span>${peso(o.tendered)} / ${peso(o.change)}</span></div>`:''}
+ <div class="r"><span>Payment</span><span>${o.paid?esc(o.pay):'Not yet paid'}</span></div>${!o.paid&&num(o.balance)>0?`<div class="r big" style="color:#c8303d"><span>Balance due</span><span>${peso(o.balance)}</span></div>`:''}${num(o.changeOwed)>0?`<div class="r big" style="color:#c25e00"><span>Change owed to you</span><span>${peso(o.changeOwed)}</span></div>`:''}${o.gref?`<div class="r"><span>GCash ref</span><span>${esc(o.gref)}</span></div>`:''}${num(o.tendered)?`<div class="r"><span>Cash / change</span><span>${peso(o.tendered)} / ${peso(o.change)}</span></div>`:''}
  ${o.note?`<hr><div>${esc(o.note)}</div>`:''}<hr><div class="c">Thank you! Order again at ${esc(BIZ.mail)}</div></div>
  <div class="row mt"><button class="btn sm wide" data-act="copyR" data-v="${esc(o.id)}">Copy receipt</button><button class="btn sm pri wide" data-act="modalClose">${fresh?'Next order':'Close'}</button></div>`);
 }
@@ -415,16 +433,17 @@ function showReceipt(o,fresh){
 function renderOrders(){
  $('#ordDay').value=ordF.day;
  const os=ORDERS.filter(o=>o.day===ordF.day),cnt={active:0,unpaid:0,done:0,void:0,all:os.length};
- os.forEach(o=>{if(['new','prep','ready'].includes(o.status))cnt.active++;if(o.status==='done')cnt.done++;if(o.status==='void')cnt.void++;if(!o.paid&&o.status!=='void')cnt.unpaid++});
- $('#ordChips').innerHTML=[['active','In progress'],['unpaid','Unpaid'],['done','Done'],['void','Voided'],['all','All']].map(([k,t])=>`<button class="chip ${ordF.st===k?'on':''}" data-act="ost" data-v="${k}">${t} · ${cnt[k]}</button>`).join('');
- const f=os.filter(o=>ordF.st==='all'||(ordF.st==='active'?['new','prep','ready'].includes(o.status):ordF.st==='unpaid'?!o.paid&&o.status!=='void':o.status===ordF.st)).sort((a,b)=>ordF.st==='active'?a.ts-b.ts:b.ts-a.ts);
- $('#ordList').innerHTML=f.length?f.map(o=>{const nx=NEXT[o.status];return `<div class="card oc"><div class="h"><span class="ono">#${esc(o.no)}</span><span class="st ${esc(o.status)}">${esc(STATUS[o.status]||o.status)}</span>${o._src==='live'?'<span class="st" style="background:#c8303d;color:#fff">Live sale</span>':o._src==='beta'?'<span class="st" style="background:#ffd23f;color:#1b1b1b">Test</span>':''}${o.paid?'':'<span class="st new">Unpaid</span>'}<span class="sp"></span><span class="mut nw">${esc(tm(o.ts))}</span></div>
- <div class="mut" style="font-size:14px">${esc(o.customer||'Guest')} · ${esc(o.channel)}${o.back?' · backfilled':''}</div>
+ os.forEach(o=>{if(['new','prep','ready'].includes(o.status))cnt.active++;if(o.status==='done')cnt.done++;if(o.status==='void')cnt.void++;if((!o.paid||num(o.changeOwed)>0)&&o.status!=='void')cnt.unpaid++});
+ $('#ordChips').innerHTML=[['active','In progress'],['unpaid','To settle'],['done','Done'],['void','Voided'],['all','All']].map(([k,t])=>`<button class="chip ${ordF.st===k?'on':''}" data-act="ost" data-v="${k}">${t} · ${cnt[k]}</button>`).join('');
+ const f=os.filter(o=>ordF.st==='all'||(ordF.st==='active'?['new','prep','ready'].includes(o.status):ordF.st==='unpaid'?(!o.paid||num(o.changeOwed)>0)&&o.status!=='void':o.status===ordF.st)).sort((a,b)=>ordF.st==='active'?((a.status==='ready')-(b.status==='ready'))*-1||a.ts-b.ts:b.ts-a.ts);
+ $('#ordList').innerHTML=f.length?f.map(o=>{const nx=NEXT[o.status];return `<div class="card oc s-${esc(o.status)}">${o.status==='ready'?`<div class="callme">Ready · call ${o.customer?'out':'order'} now</div>`:''}<div class="h"><span class="ono">#${esc(o.no)}</span><span class="st ${esc(o.status)}">${esc(STATUS[o.status]||o.status)}</span>${o._src==='live'?'<span class="st" style="background:#c8303d;color:#fff">Live sale</span>':o._src==='beta'?'<span class="st" style="background:#ffd23f;color:#1b1b1b">Test</span>':''}${o.paid?'':(o.pay!=='Unpaid'&&num(o.balance)>0?`<span class="st bal">Balance ₱${num(o.balance)} to collect</span>`:'<span class="st bal">Unpaid</span>')}${num(o.changeOwed)>0?`<span class="st owe">Owe change ₱${num(o.changeOwed)}</span>`:''}<span class="sp"></span><span class="mut nw">${esc(tm(o.ts))}</span></div>
+ <div class="nmrow">${o.customer?`<button class="cname" data-act="name" data-v="${esc(o.id)}" aria-label="Edit name">${esc(o.customer)}</button>`:`<button class="addname" data-act="name" data-v="${esc(o.id)}">+ Add customer name</button>`}<span class="mut" style="font-size:14px">${esc(o.channel)}${o.back?' · backfilled':''}</span></div>
  <ul>${(o.items||[]).map(l=>`<li><b>${num(l.qty)}×</b><span>${esc(l.code)} ${esc(l.name)}${l.mods&&l.mods.length?`<br><span class="mods">${esc(l.mods.join(', '))}</span>`:''}</span><span>${peso(num(l.price)*num(l.qty))}</span></li>`).join('')}</ul>
  ${o.note?`<div class="mods">Note: ${esc(o.note)}</div>`:''}${o.status==='void'?`<div class="mods">Void reason: ${esc(o.voidReason||'—')}</div>`:''}
- <div class="row"><b style="font-size:20px">${peso(o.total)}</b><span class="mut">${o.paid?esc(o.pay):''}${o.gref?' · ref '+esc(o.gref):''}</span></div>
- <div class="row">${nx?`<button class="btn go wide" data-act="adv" data-v="${esc(o.id)}">${nx[1]}</button>`:''}${!o.paid&&o.status!=='void'?`<button class="btn pri sm" data-act="paid" data-v="${esc(o.id)}">Mark paid</button>`:''}<button class="btn sm" data-act="rcpt" data-v="${esc(o.id)}">Receipt</button>${o.status!=='void'?`<button class="btn sm" data-act="void" data-v="${esc(o.id)}">Void</button>`:''}</div></div>`}).join(''):sandwichEmpty(ordF.st==='active'?'No orders waiting. Nice and calm.':'No orders here for this day.');
+ <div class="row"><b style="font-size:20px">${peso(o.total)}</b><span class="mut">${o.pay!=='Unpaid'?esc(o.pay)+(o.paid?'':' (partial)'):''}${o.gref?' · ref '+esc(o.gref):''}</span></div>
+ <div class="acts">${nx?`<button class="btn go main" data-act="adv" data-v="${esc(o.id)}">${nx[1]}</button>`:''}${!o.paid&&o.status!=='void'?`<button class="btn pri sm" data-act="paid" data-v="${esc(o.id)}">${o.pay!=='Unpaid'&&num(o.balance)>0?'Collect ₱'+num(o.balance):'Mark paid'}</button>`:''}${num(o.changeOwed)>0&&o.status!=='void'?`<button class="btn sm" style="background:#ff8a00;color:#fff;border-color:#ff8a00" data-act="chgGiven" data-v="${esc(o.id)}">Change ₱${num(o.changeOwed)} given</button>`:''}<button class="btn sm" data-act="rcpt" data-v="${esc(o.id)}">Receipt</button>${o.status!=='void'?`<button class="btn sm" data-act="void" data-v="${esc(o.id)}">Void</button>`:''}</div></div>`}).join(''):sandwichEmpty(ordF.st==='active'?'No orders waiting. Nice and calm.':'No orders here for this day.');
 }
+function settle(o,p){const first=o.pay==='Unpaid';return{...o,paid:true,balance:0,amountPaid:num(o.total),pay:first?p:o.pay,balanceVia:first?null:p,paidAt:Date.now()}}
 async function saveO(o,msg){try{await put('orders',o);if(msg)toast(msg)}catch(e){toast('Could not update. Try again.')}}
 
 /* dashboard */
@@ -435,7 +454,7 @@ function bars(rows,fmt){const mx=Math.max(1,...rows.map(r=>r.v));return rows.map
 function renderDash(){
  const[a,b]=range(),A=agg(a,b),days=rng.k==='all'?0:Math.round((pk(b)-pk(a))/864e5)+1;
  const P=days?agg(addD(a,-days),addD(a,-1)):null;
- const n=A.ok.length,avg=n?A.sales/n:0,disc=A.ok.reduce((s,o)=>s+num(o.disc),0),unpaid=A.ok.filter(o=>!o.paid).reduce((s,o)=>s+num(o.total),0);
+ const n=A.ok.length,avg=n?A.sales/n:0,disc=A.ok.reduce((s,o)=>s+num(o.disc),0),unpaid=A.ok.filter(o=>!o.paid).reduce((s,o)=>s+(o.balance!=null?num(o.balance):num(o.total)),0),owed=A.ok.reduce((s,o)=>s+num(o.changeOwed),0);
  const im={};A.ok.forEach(o=>(o.items||[]).forEach(l=>{const k=l.id;im[k]=im[k]||{t:(l.code+' '+l.name),q:0,r:0,c:item(k)?.color};im[k].q+=num(l.qty);im[k].r+=num(l.qty)*num(l.price)}));
  const its=Object.values(im).sort((x,y)=>y.q-x.q);
  const grp=f=>{const m={};A.ok.forEach(o=>{const k=f(o);m[k]=(m[k]||0)+num(o.total)});return Object.entries(m).sort((x,y)=>y[1]-x[1]).map(([t,v])=>({t,v}))};
@@ -455,7 +474,8 @@ function renderDash(){
  <div class="kpi"><small>Sandwiches sold</small><b>${A.units}</b>${P?delta(A.units,P.units):''}</div>
  <div class="kpi"><small>Average order</small><b>${peso(Math.round(avg))}</b></div>
  <div class="kpi"><small>Discounts given</small><b>${peso(disc)}</b></div>
- <div class="kpi"><small>Unpaid (to collect)</small><b class="${unpaid?'dn':''}">${peso(unpaid)}</b></div>
+ <div class="kpi"><small>Balances to collect</small><b class="${unpaid?'dn':''}">${peso(unpaid)}</b></div>
+ <div class="kpi"><small>Change owed to customers</small><b class="${owed?'dn':''}">${peso(owed)}</b></div>
  <div class="kpi"><small>Voided orders</small><b>${A.vd.length}</b><i class="mut">${peso(A.vd.reduce((s,o)=>s+num(o.total),0))}</i></div>
  <div class="kpi"><small>Expenses</small><b>${peso(A.exp)}</b></div>
  <div class="kpi"><small>Sales minus expenses</small><b class="${A.sales-A.exp<0?'dn':'up'}">${peso(A.sales-A.exp)}</b></div></div>
@@ -571,7 +591,7 @@ const ACT={
  lnOpen:k=>{open.has(k)?open.delete(k):open.add(k);renderSheet()},
  mod:v=>{const[k,m]=v.split('|');const l=cart.find(l=>l.k===k);if(!l)return;if(l.qty>1&&!l.mods.length){l.qty--;const n={...l,k:uid(),qty:1,mods:[m]};cart.splice(cart.indexOf(l)+1,0,n);open.add(n.k);toast('Options apply to 1 sandwich. Tap + to add more like it.')}else l.mods=l.mods.includes(m)?l.mods.filter(x=>x!==m):[...l.mods,m];renderSheet()},
  chan:v=>{sel.channel=v;renderSheet()},disc:v=>{sel.disc=v;renderSheet();renderCartBar()},pay:v=>{sel.pay=v;renderSheet()},
- tender:v=>{sel.tender=String(v);renderSheet()},charge,
+ tender:v=>{sel.tender=String(v);renderSheet()},owe:v=>{sel.chgOwed=v==='1';updChange()},charge,
  unlock:()=>needPin(()=>{route();if($('#sheet').classList.contains('on'))renderSheet()}),
  backOff:()=>{sel.back='';renderSell()},
  pastSale:()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());sel.back=d.toISOString().slice(0,16);location.hash='sell';setTimeout(openCart,50)},
@@ -579,10 +599,13 @@ const ACT={
  copyR:async v=>{const o=ORDERS.find(o=>o.id===v);if(!o)return;try{await navigator.clipboard.writeText(rText(o));toast('Receipt copied — paste it in Messenger')}catch(e){saveFile('Receipt #'+o.no,rText(o))}},
  cpT:async()=>{const t=$('#cpT');try{await navigator.clipboard.writeText(t.value);toast('Copied')}catch(e){t.select();toast('Select all and copy')}},
  ost:v=>{ordF.st=v;renderOrders()},
+ name:v=>{const o=ORDERS.find(o=>o.id===v);if(!o)return;modal(`<h3>Name for order #${esc(o.no)}</h3><p class="mut" style="margin:4px 0 0">So you can call them when it's ready.</p><input class="inp mt" id="nmIn" value="${esc(o.customer||'')}" placeholder="e.g. Ate Joy" autocomplete="off" style="font-size:20px"><div class="row mt"><button class="btn go wide" data-act="nameSave" data-v="${esc(o.id)}">Save name</button><button class="btn wide" data-act="modalClose">Cancel</button></div>`);setTimeout(()=>$('#nmIn')&&$('#nmIn').focus(),60)},
+ nameSave:v=>{const o=ORDERS.find(o=>o.id===v),n=($('#nmIn')?.value||'').trim().slice(0,60);closeModal();if(o)saveO({...o,customer:n},n?'Name saved: '+n:'Name removed')},
  adv:v=>{const o=ORDERS.find(o=>o.id===v);if(o&&NEXT[o.status])saveO({...o,status:NEXT[o.status][0],['t_'+NEXT[o.status][0]]:Date.now()},'#'+o.no+' → '+STATUS[NEXT[o.status][0]])},
- paid:v=>{const o=ORDERS.find(o=>o.id===v);if(!o)return;modal(`<h3>Order #${esc(o.no)} · ${peso(o.total)}</h3><p class="mut">How did they pay?</p><div class="wrapc">${PAYS.filter(p=>p!=='Unpaid').map(p=>`<button class="chip" data-act="paidAs" data-v="${esc(o.id)}|${p}">${p}</button>`).join('')}</div><button class="btn mt" data-act="modalClose" style="width:100%">Cancel</button>`)},
- paidAs:v=>{const[id,p]=v.split('|');const o=ORDERS.find(o=>o.id===id);if(!o)return closeModal();if(p==='GCash'){modal(`<h3>GCash payment for #${esc(o.no)} · ${peso(o.total)}</h3><label class="fld mt">Reference no. (optional)<input id="gRef" inputmode="numeric" autocomplete="off"></label><div class="row mt"><button class="btn go wide" data-act="paidG" data-v="${esc(o.id)}">Confirm received</button><button class="btn wide" data-act="modalClose">Cancel</button></div>`);return}closeModal();kaching();saveO({...o,paid:true,pay:p,paidAt:Date.now()},'Marked paid via '+p)},
- paidG:v=>{const o=ORDERS.find(o=>o.id===v);const r=($('#gRef')?.value||'').trim().slice(0,40);closeModal();if(o){kaching();saveO({...o,paid:true,pay:'GCash',gref:r,paidAt:Date.now()},'Marked paid via GCash')}},
+ paid:v=>{const o=ORDERS.find(o=>o.id===v);if(!o)return;modal(`<h3>Order #${esc(o.no)} · collect ${peso(num(o.balance)>0?o.balance:o.total)}</h3><p class="mut">How did they pay?</p><div class="wrapc">${PAYS.filter(p=>p!=='Unpaid').map(p=>`<button class="chip" data-act="paidAs" data-v="${esc(o.id)}|${p}">${p}</button>`).join('')}</div><button class="btn mt" data-act="modalClose" style="width:100%">Cancel</button>`)},
+ paidAs:v=>{const[id,p]=v.split('|');const o=ORDERS.find(o=>o.id===id);if(!o)return closeModal();if(p==='GCash'){modal(`<h3>GCash payment for #${esc(o.no)} · ${peso(o.total)}</h3><label class="fld mt">Reference no. (optional)<input id="gRef" inputmode="numeric" autocomplete="off"></label><div class="row mt"><button class="btn go wide" data-act="paidG" data-v="${esc(o.id)}">Confirm received</button><button class="btn wide" data-act="modalClose">Cancel</button></div>`);return}closeModal();kaching();saveO(settle(o,p),'Marked paid via '+p)},
+ paidG:v=>{const o=ORDERS.find(o=>o.id===v);const r=($('#gRef')?.value||'').trim().slice(0,40);closeModal();if(o){kaching();saveO({...settle(o,'GCash'),gref:r||o.gref||''},'Marked paid via GCash')}},
+ chgGiven:v=>{const o=ORDERS.find(o=>o.id===v);if(o)saveO({...o,changeOwed:0,changeGivenAt:Date.now()},'Change given to #'+o.no)},
  rcpt:v=>{const o=ORDERS.find(o=>o.id===v);if(o)showReceipt(o)},
  void:v=>{const go=()=>{const o=ORDERS.find(o=>o.id===v);if(!o)return;modal(`<h3>Void order #${esc(o.no)}?</h3><p class="mut">It stays in records as voided and won't count in sales.</p><div class="wrapc">${['Customer cancelled','Wrong order','Duplicate','Test order'].map(r=>`<button class="chip" data-act="voidR" data-v="${esc(o.id)}|${r}">${r}</button>`).join('')}</div><button class="btn mt" data-act="modalClose" style="width:100%">Keep order</button>`)};unlocked?go():needPin(go)},
  voidR:v=>{const[id,r]=v.split('|');const o=ORDERS.find(o=>o.id===id);closeModal();if(o)saveO({...o,status:'void',voidReason:r,voidAt:Date.now()},'Order #'+o.no+' voided')},
@@ -606,7 +629,7 @@ const ACT={
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||t.disabled)return;const f=ACT[t.dataset.act];if(f){e.preventDefault();f(t.dataset.v,t)}});
 document.addEventListener('input',e=>{const k=e.target.dataset.in;if(k){sel[k]=e.target.value;if(k==='tender')updChange();if(k==='discVal'){const{total}=calc();$('#sheetFt .g:last-child')&&($('#sheetFt .g:last-child').textContent=peso(total));updChange();renderCartBar()}if(k==='back')renderSell()}});
 document.addEventListener('change',e=>{const id=e.target.id;if(id==='ordDay'){ordF.day=e.target.value||today();renderOrders()}if(id==='rA'||id==='rB'){rng.a=$('#rA').value;rng.b=$('#rB').value;if(rng.a>rng.b)[rng.a,rng.b]=[rng.b,rng.a];renderDash()}if(id==='exM'){renderExp.m=e.target.value;renderExp()}if(e.target.dataset.in==='discVal')renderSheet()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();$('#sheet').classList.remove('on');$('#drawer').classList.remove('on')}if($('#modal').classList.contains('on')&&pinCb&&/^[0-9]$|^Backspace$|^Enter$/.test(e.key))pinKey(e.key==='Backspace'?'⌫':e.key==='Enter'?'OK':e.key)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.activeElement&&document.activeElement.id==='nmIn'){e.preventDefault();document.querySelector('[data-act=nameSave]')?.click();return}if(e.key==='Escape'){closeModal();$('#sheet').classList.remove('on');$('#drawer').classList.remove('on')}if($('#modal').classList.contains('on')&&pinCb&&/^[0-9]$|^Backspace$|^Enter$/.test(e.key))pinKey(e.key==='Backspace'?'⌫':e.key==='Enter'?'OK':e.key)});
 window.addEventListener('hashchange',route);
 const tick=()=>{$('#clock').textContent=new Date().toLocaleDateString('en-PH',{month:'short',day:'numeric'})+' · '+tm(Date.now());if(ordF.day<today()&&cur!=='orders')ordF.day=today()};tick();setInterval(tick,30000);
 
