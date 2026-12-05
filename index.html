@@ -64,7 +64,7 @@ section[data-v]{display:none}section[data-v].on{display:block}
   <button class="ib ordbtn" data-act="go" data-v="orders" aria-label="Order queue"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><b id="actCount" hidden>0</b></button>
 </header>
 
-<div class="betabar">Beta · test version · sales here are not real and never reach the live register</div>
+<div class="betabar">Beta · shows live sales + your test sales · nothing here reaches the live register</div>
 <div class="drawer" id="drawer"><div class="scrim" data-act="drawer"></div>
 <nav aria-label="Main">
   <div class="logo">Larry's</div>
@@ -311,9 +311,9 @@ async function rpc(fn,body){const r=await fetch(SB+fn.replace(/^lp_/,FN),{method
 function save(){try{localStorage.setItem(LS,JSON.stringify(C))}catch(e){}}
 function load(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.rows)C={...C,...j}}catch(e){}}
 function applyCfg(name,d){if(name==='menu')MENU=d&&Array.isArray(d.items)&&d.items.length?d.items:DEF_MENU.map(x=>({...x}));if(name==='stock')STOCK=d&&d.counts?d:{day:'',counts:{}}}
-function derive(){const v=Object.values(C.rows).filter(r=>!r.deleted&&r.data);ORDERS=v.filter(r=>r.kind==='order').map(r=>r.data).sort((a,b)=>b.ts-a.ts);EXP=v.filter(r=>r.kind==='expense').map(r=>r.data).sort((a,b)=>b.ts-a.ts);applyCfg('menu',C.config.menu);applyCfg('stock',C.config.stock);renderAll()}
+function derive(){const v=Object.values(C.rows).filter(r=>!r.deleted&&r.data);ORDERS=v.filter(r=>r.kind==='order').map(r=>BETA?{...r.data,_src:r.src||'beta'}:r.data).sort((a,b)=>b.ts-a.ts);EXP=v.filter(r=>r.kind==='expense').map(r=>r.data).sort((a,b)=>b.ts-a.ts);applyCfg('menu',C.config.menu);applyCfg('stock',C.config.stock);renderAll()}
 const KIND={orders:'order',expenses:'expense'};
-async function put(col,o){const kind=KIND[col];C.rows[kind+':'+o.id]={kind,id:o.id,data:o,deleted:false};C.outbox=C.outbox.filter(j=>!(j.kind===kind&&j.id===o.id));C.outbox.push({kind,id:o.id,data:o,del:false});save();derive();flush()}
+async function put(col,o){const kind=KIND[col];if(o&&'_src' in o){o={...o};delete o._src}C.rows[kind+':'+o.id]={kind,id:o.id,data:o,deleted:false};C.outbox=C.outbox.filter(j=>!(j.kind===kind&&j.id===o.id));C.outbox.push({kind,id:o.id,data:o,del:false});save();derive();flush()}
 async function del(col,id){const kind=KIND[col],r=C.rows[kind+':'+id];if(r)r.deleted=true;C.outbox.push({kind,id,data:r?r.data:{},del:true});save();derive();flush()}
 let flushing=false;
 async function flush(){if(flushing||!PASS||!C.outbox.length)return;flushing=true;
@@ -418,7 +418,7 @@ function renderOrders(){
  os.forEach(o=>{if(['new','prep','ready'].includes(o.status))cnt.active++;if(o.status==='done')cnt.done++;if(o.status==='void')cnt.void++;if(!o.paid&&o.status!=='void')cnt.unpaid++});
  $('#ordChips').innerHTML=[['active','In progress'],['unpaid','Unpaid'],['done','Done'],['void','Voided'],['all','All']].map(([k,t])=>`<button class="chip ${ordF.st===k?'on':''}" data-act="ost" data-v="${k}">${t} · ${cnt[k]}</button>`).join('');
  const f=os.filter(o=>ordF.st==='all'||(ordF.st==='active'?['new','prep','ready'].includes(o.status):ordF.st==='unpaid'?!o.paid&&o.status!=='void':o.status===ordF.st)).sort((a,b)=>ordF.st==='active'?a.ts-b.ts:b.ts-a.ts);
- $('#ordList').innerHTML=f.length?f.map(o=>{const nx=NEXT[o.status];return `<div class="card oc"><div class="h"><span class="ono">#${esc(o.no)}</span><span class="st ${esc(o.status)}">${esc(STATUS[o.status]||o.status)}</span>${o.paid?'':'<span class="st new">Unpaid</span>'}<span class="sp"></span><span class="mut nw">${esc(tm(o.ts))}</span></div>
+ $('#ordList').innerHTML=f.length?f.map(o=>{const nx=NEXT[o.status];return `<div class="card oc"><div class="h"><span class="ono">#${esc(o.no)}</span><span class="st ${esc(o.status)}">${esc(STATUS[o.status]||o.status)}</span>${o._src==='live'?'<span class="st" style="background:#c8303d;color:#fff">Live sale</span>':o._src==='beta'?'<span class="st" style="background:#ffd23f;color:#1b1b1b">Test</span>':''}${o.paid?'':'<span class="st new">Unpaid</span>'}<span class="sp"></span><span class="mut nw">${esc(tm(o.ts))}</span></div>
  <div class="mut" style="font-size:14px">${esc(o.customer||'Guest')} · ${esc(o.channel)}${o.back?' · backfilled':''}</div>
  <ul>${(o.items||[]).map(l=>`<li><b>${num(l.qty)}×</b><span>${esc(l.code)} ${esc(l.name)}${l.mods&&l.mods.length?`<br><span class="mods">${esc(l.mods.join(', '))}</span>`:''}</span><span>${peso(num(l.price)*num(l.qty))}</span></li>`).join('')}</ul>
  ${o.note?`<div class="mods">Note: ${esc(o.note)}</div>`:''}${o.status==='void'?`<div class="mods">Void reason: ${esc(o.voidReason||'—')}</div>`:''}
