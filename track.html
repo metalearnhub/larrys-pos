@@ -54,7 +54,7 @@ function draw(o,msg){const m=document.getElementById('m');
  window._last=o;const D=o.delivery||{},st=o.status==='void'?'void':(D.stage||'confirmed'),si=STAGES.findIndex(x=>x[0]===st),link=/^https:\/\/[^\s<>"']+$/i.test(D.link||'')?D.link:'';
  const ups=(D.updates||[]).slice().reverse();
  m.innerHTML=`<div class="card"><div class="mut">Order #${esc(o.no)}${o.customer?' · '+esc(o.customer):''}</div>
- ${st==='void'?`<div class="stage" style="color:var(--red)">This order was cancelled</div><p class="mut">Please contact the store if you have questions.</p>`:`<div class="stage">${esc((STAGES[si]||STAGES[0])[1])}</div>${D.eta&&st!=='delivered'?`<div>Estimated arrival: <b>${esc(D.eta)}</b></div>`:''}
+ ${st==='void'?`<div class="stage" style="color:var(--red)">This order was cancelled</div><p class="mut">Please contact the store if you have questions.</p>`:`<div class="stage">${esc((STAGES[si]||STAGES[0])[1])}</div>${o.pre&&o.pre.due&&st!=='delivered'?`<div>Scheduled for: <b>${esc(new Date(num(o.pre.due)).toLocaleString('en-PH',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</b></div>`:''}${D.eta&&st!=='delivered'?`<div>Estimated arrival: <b>${esc(D.eta)}</b></div>`:''}
  <ul class="steps">${STAGES.map((x,i)=>`<li class="${i<=si?'on':''} ${i===si?'cur':''}"><span>${esc(x[1])}</span></li>`).join('')}</ul>`}</div>
  ${link&&st!=='delivered'&&st!=='void'?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Track your rider${D.courier?' ('+esc(D.courier)+')':''}</a>`:''}
  ${ups.length?`<div class="card"><h1 style="font-size:24px;margin-bottom:8px">Updates</h1><ul class="up">${ups.map(u=>`<li><time>${esc(tm(u.t))}</time><span>${esc(u.msg)}</span></li>`).join('')}</ul></div>`:''}
