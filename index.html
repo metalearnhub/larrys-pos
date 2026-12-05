@@ -264,6 +264,20 @@ body.lock{overflow:hidden;position:fixed;width:100%;left:0;right:0}
 <div class="modal" id="modal"><div class="scrim" data-act="modalClose"></div><div class="mb" id="mb" role="dialog"></div></div>
 <div class="toast" id="toast" role="status"></div>
 <style>
+.tt{display:none}:root.beta .tt{display:block}
+.tthandle{position:fixed;right:0;top:30%;z-index:75;background:#ffd23f;color:#1b1b1b;font-weight:700;font-size:13px;writing-mode:vertical-rl;transform:rotate(180deg);padding:12px 6px;opacity:.92;border-radius:0 12px 12px 0;box-shadow:-2px 2px 10px #0003;min-width:36px}
+.ttpanel{position:fixed;top:0;bottom:0;right:0;width:min(330px,88vw);z-index:85;background:var(--bg);box-shadow:-8px 0 30px #0005;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 14px);display:flex;flex-direction:column;gap:12px;overflow-y:auto;transform:translateX(105%);transition:transform .2s ease-out}
+.ttpanel.on{transform:none}
+.ttscrim{position:fixed;inset:0;z-index:84;background:#0006;display:none}.ttscrim.on{display:block}
+.ttpanel h3{margin:0;font-size:20px}.ttpanel .card{display:grid;gap:8px}
+</style>
+<div class="tt"><button class="tthandle" data-act="tt" aria-label="Open beta test tools">Test tools</button><div class="ttscrim" id="ttScrim" data-act="tt"></div>
+<aside class="ttpanel" id="ttPanel" aria-label="Beta test tools"><div class="row"><h3>Beta test tools</h3><span class="sp"></span><button class="ib x" data-act="tt" aria-label="Close" style="width:44px;height:44px;border-radius:22px;background:var(--ink);color:var(--bg)">✕</button></div>
+<p class="mut" style="margin:0;font-size:14px">Only on beta. Samples are marked SAMPLE and never reach the live register.</p>
+<div class="card"><b>Sample GCash receipt</b><span class="mut" style="font-size:14px">Makes a receipt for the order you have open (or ₱199), with a new reference number.</span><button class="btn go" data-act="ttRcpt" data-v="use">Send sample receipt to this payment</button><button class="btn" data-act="ttRcpt" data-v="save">Save sample receipt image</button></div>
+<div class="card"><b>Sample tracking link</b><span class="mut" style="font-size:14px">Creates a test delivery order and gives you its customer tracking link.</span><button class="btn go" data-act="ttTrack" data-v="new">Send sample tracking link</button><button class="btn" data-act="ttTrack" data-v="last">Open latest delivery link</button></div>
+</aside></div>
+<style>
 .login{position:fixed;inset:0;z-index:100;background:var(--red);color:#fff;display:none;place-items:center;padding:24px;overflow:hidden}
 .login.on{display:grid}
 .login::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#ffffff14 2px,transparent 3px) 0 0/26px 26px}
@@ -454,6 +468,13 @@ async function readReceipt(file,w,want){const st=t=>{const e=$('#gStat-'+w);if(e
   else st('Could not read the reference number. Please type it from the receipt.'+amtMsg)}
  catch(e){st('Could not read the photo automatically (needs internet). Please type the reference number.')}}
 let MODAL_IMG='',PAY_WANT=0,MODAL_PAY='GCash';
+function sampleReceipt(amount){const ref=String(Math.floor(1e12+Math.random()*9e12)),c=document.createElement('canvas');c.width=720;c.height=1280;const g=c.getContext('2d');
+ g.fillStyle='#005ed2';g.fillRect(0,0,720,1280);g.fillStyle='#fff';g.beginPath();g.roundRect?g.roundRect(40,170,640,960,30):g.rect(40,170,640,960);g.fill();
+ g.fillStyle='#ffd23f';g.fillRect(0,40,720,70);g.fillStyle='#1b1b1b';g.font='bold 34px sans-serif';g.textAlign='center';g.fillText('SAMPLE · BETA TEST ONLY',360,88);g.textAlign='left';
+ const amt=num(amount).toFixed(2),now=new Date(),L=[['Sent via GCash','30px sans-serif'],["LARRY'S SANDWICHES",'bold 40px sans-serif'],['+63 9** *** 1234','30px sans-serif'],['Amount','30px sans-serif'],[amt,'bold 44px sans-serif'],['Total Amount Sent','30px sans-serif'],['PHP '+amt,'bold 44px sans-serif'],['Ref No. '+ref.slice(0,4)+' '+ref.slice(4,7)+' '+ref.slice(7),'32px sans-serif'],[now.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+' '+now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),'30px sans-serif']];
+ let y=250;g.fillStyle='#141414';for(const[t,f]of L){g.font=f;g.fillText(t,90,y);y+=98}
+ g.save();g.translate(360,700);g.rotate(-.5);g.fillStyle='rgba(209,43,55,.13)';g.font='bold 120px sans-serif';g.textAlign='center';g.fillText('SAMPLE',0,0);g.restore();return{c,ref}}
+function ttToggle(on){const p=$('#ttPanel'),s=$('#ttScrim');on=on??!p.classList.contains('on');p.classList.toggle('on',on);s.classList.toggle('on',on)}
 async function sendReceipts(){if(!PASS||!C.rcq||!C.rcq.length)return;while(C.rcq.length){const j=C.rcq[0];try{await rpc('lp_put_receipt',{p:PASS,rid:j.id,img:j.img})}catch(e){if(/invalid/.test(e.message)){C.rcq.shift();save();continue}return}C.rcq.shift();save()}}
 function queueReceipt(id,img){if(!img||!/^data:image\//.test(img))return;C.rcq=C.rcq||[];C.rcq.push({id,img});save();sendReceipts()}
 function oweHtml(total,t){if(!t||t===total)return'';if(t<total)return `<div class="warn">Customer is short <b>₱${Math.round((total-t)*100)/100}</b>. The order will be saved with a <b>balance to collect</b> later.</div>`;return `<div class="lab" style="margin:4px 0 6px">Do you have change for ₱${Math.round((t-total)*100)/100}?</div><div class="wrapc"><button class="chip ${!sel.chgOwed?'on':''}" data-act="owe" data-v="0">Yes, change given</button><button class="chip ${sel.chgOwed?'on':''}" data-act="owe" data-v="1">No change yet · owe later</button></div>`}
@@ -667,6 +688,20 @@ const ACT={
  modalClose:closeModal,pk:pinKey,
  copyR:async v=>{const o=ORDERS.find(o=>o.id===v);if(!o)return;try{await navigator.clipboard.writeText(rText(o));toast('Receipt copied — paste it in Messenger')}catch(e){saveFile('Receipt #'+o.no,rText(o))}},
  cpT:async()=>{const t=$('#cpT');try{await navigator.clipboard.writeText(t.value);toast('Copied')}catch(e){t.select();toast('Select all and copy')}},
+ tt:()=>ttToggle(),
+ ttRcpt:v=>{const modalOpen=$('#modal').classList.contains('on')&&$('#gRef-modal'),sheetOpen=$('#sheet').classList.contains('on');
+  const amt=modalOpen?PAY_WANT:(cart.length?calc().total:199),{c}=sampleReceipt(amt);
+  c.toBlob(b=>{if(!b)return toast('Could not make the sample');const f=new File([b],'sample-gcash-receipt.png',{type:'image/png'});
+   if(v==='save'){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='sample-gcash-receipt.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Sample receipt saved');return}
+   ttToggle(false);
+   if(modalOpen){readReceipt(f,'modal',PAY_WANT);return}
+   if(!cart.length){toast('Add an item first, then send the sample receipt');return}
+   if(!isOnline(sel.pay))sel.pay='GCash';if(!sheetOpen)openCart();else renderSheet();setTimeout(()=>readReceipt(f,'sheet',calc().total),80)},'image/png')},
+ ttTrack:async v=>{ttToggle(false);let o;if(v==='last'){o=ORDERS.filter(x=>isDlv(x)&&x.track).sort((a,b)=>b.ts-a.ts)[0];if(!o)return toast('No delivery orders yet. Tap “Send sample tracking link” first.')}
+  else{const it=item('w32')||MENU[0],ts=Date.now(),day=dayKey(ts),no=ORDERS.filter(x=>x.day===day).reduce((m,x)=>Math.max(m,num(x.no)),0)+1;
+   o={id:uid(),no,ts,day,items:[{id:it.id,code:it.code,name:it.name,cat:it.cat,price:num(it.price),qty:1,mods:[]}],sub:num(it.price),discType:'none',disc:0,dfee:50,total:num(it.price)+50,pay:'Cash',paid:true,balance:0,changeOwed:0,amountPaid:num(it.price)+50,channel:'Delivery',customer:'Sample Customer',note:'SAMPLE delivery for testing',status:'new',created:ts,track:token(),
+    delivery:{phone:'0900 000 0000',address:'Sample address, Viva Homes, Dasmariñas',courier:'Lalamove',link:'',eta:'',stage:'confirmed',updates:[{t:ts,msg:'Order confirmed'}]}};await put('orders',o)}
+  const u=trackUrl(o);modal(`<h3>Sample tracking link · order #${esc(o.no)}</h3><p class="mut" style="overflow-wrap:anywhere;font-size:14px">${esc(u)}</p><div class="row"><button class="btn go wide" data-act="copyT" data-v="${esc(o.id)}">Copy link</button><a class="btn wide" style="display:grid;place-items:center;text-decoration:none;color:inherit" href="${esc(u)}" target="_blank" rel="noopener">Open</a></div><p class="mut" style="font-size:14px">Move it through the steps in Order queue → Delivery, and the page updates.</p><button class="btn mt" data-act="modalClose" style="width:100%">Close</button>`)},
  ost:v=>{ordF.st=v;renderOrders()},okind:v=>{ordF.kind=v;renderOrders()},
  dlv:v=>{sel.dlv=v==='1';renderSheet();renderCartBar()},dCour:v=>{sel.dCourier=v;renderSheet()},
  copyT:async v=>{const o=ORDERS.find(o=>o.id===v);if(!o||!o.track)return toast('No tracking link for this order');const u=trackUrl(o),msg=`Hi${o.customer?' '+o.customer:''}! Track your Larry's order #${o.no} here: ${u}`;try{await navigator.clipboard.writeText(msg);toast('Tracking link copied. Paste it to the customer.')}catch(e){saveFile('Tracking link',msg)}},
@@ -705,8 +740,9 @@ const ACT={
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||t.disabled)return;const f=ACT[t.dataset.act];if(f){e.preventDefault();f(t.dataset.v,t)}});
 document.addEventListener('input',e=>{if(e.target.id&&e.target.id.startsWith('gRef-')){e.target.classList.toggle('need',e.target.value.replace(/\D/g,'').length<6);if(e.target.id==='gRef-sheet'){sel.gref=e.target.value;renderFt()}}const k=e.target.dataset.in;if(k){sel[k]=e.target.value;if(k==='tender')updChange();if(k==='discVal'||k==='dFee'){renderFt();updChange();renderCartBar()}if(k==='back')renderSell()}});
 document.addEventListener('change',e=>{const fw=e.target.dataset&&e.target.dataset.file;if(fw&&e.target.files&&e.target.files[0]){readReceipt(e.target.files[0],fw,fw==='sheet'?calc().total:PAY_WANT);e.target.value='';return}const id=e.target.id;if(id==='ordDay'){ordF.day=e.target.value||today();renderOrders()}if(id==='rA'||id==='rB'){rng.a=$('#rA').value;rng.b=$('#rB').value;if(rng.a>rng.b)[rng.a,rng.b]=[rng.b,rng.a];renderDash()}if(id==='exM'){renderExp.m=e.target.value;renderExp()}if(e.target.dataset.in==='discVal')renderSheet()});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.activeElement&&document.activeElement.id==='nmIn'){e.preventDefault();document.querySelector('[data-act=nameSave]')?.click();return}if(e.key==='Escape'){closeModal();$('#sheet').classList.remove('on');$('#drawer').classList.remove('on')}if($('#modal').classList.contains('on')&&pinCb&&/^[0-9]$|^Backspace$|^Enter$/.test(e.key))pinKey(e.key==='Backspace'?'⌫':e.key==='Enter'?'OK':e.key)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.activeElement&&document.activeElement.id==='nmIn'){e.preventDefault();document.querySelector('[data-act=nameSave]')?.click();return}if(e.key==='Escape'){ttToggle(false);closeModal();$('#sheet').classList.remove('on');$('#drawer').classList.remove('on')}if($('#modal').classList.contains('on')&&pinCb&&/^[0-9]$|^Backspace$|^Enter$/.test(e.key))pinKey(e.key==='Backspace'?'⌫':e.key==='Enter'?'OK':e.key)});
 window.addEventListener('hashchange',route);
+if(BETA){let sx=null,sy=0,fromEdge=false;document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;fromEdge=sx>innerWidth-28},{passive:true});document.addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);const on=$('#ttPanel').classList.contains('on');if(dy<60){if(!on&&fromEdge&&dx<-40)ttToggle(true);else if(on&&dx>60)ttToggle(false)}sx=null},{passive:true})}
 const tick=()=>{$('#clock').textContent=new Date().toLocaleDateString('en-PH',{month:'short',day:'numeric'})+' · '+tm(Date.now());if(ordF.day<today()&&cur!=='orders')ordF.day=today()};tick();setInterval(tick,30000);
 
 $('#lForm').addEventListener('submit',async e=>{e.preventDefault();const v=$('#lPass').value.trim(),b=$('#lBtn');if(!v)return;b.disabled=true;b.textContent='Checking…';ac();
