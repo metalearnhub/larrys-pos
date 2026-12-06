@@ -39,7 +39,7 @@ hr{border:0;border-top:2px dashed var(--line);margin:10px 0}
 {
 const BETA=/beta|^localhost$|^127\.0\.0\.1$/.test(location.hostname);if(BETA)document.documentElement.classList.add('beta');
 const SB='https://qbubwemdvwflxvxwesrl.supabase.co/rest/v1/rpc/'+(BETA?'lpb_track':'lp_track'),KEY='sb_publishable_zoqPKy4LSecdPN8d0M0mug_Rrejb0XR';
-const STAGES=[['confirmed','Order confirmed'],['preparing','Preparing your order'],['rider','Rider picked up'],['otw','On the way'],['delivered','Delivered']];
+const STAGES=[['confirmed','Order confirmed'],['preparing','Preparing your order'],['ready','Packed, waiting for rider'],['rider','Rider picked up'],['otw','On the way'],['delivered','Delivered']];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{const n=Number(v);return isFinite(n)?n:0};const peso=n=>'₱'+num(n).toLocaleString('en-PH',{maximumFractionDigits:2});
 const tm=ts=>new Date(ts).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'});
