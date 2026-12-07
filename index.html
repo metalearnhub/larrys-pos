@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larry's POS</title>
-<meta name="theme-color" content="#c8303d"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#c8303d"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Lobster&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -714,7 +714,7 @@ let CUST=[],CUSTIX=null,SHOP={delivery:false},INV={ings:[],recipes:{}},FIN={tax:
 const isDlv=o=>o&&o.channel==='Delivery';
 const token=()=>{const b=new Uint8Array(15);crypto.getRandomValues(b);return btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_')};
 const safeLink=u=>{u=String(u||'').trim();return /^https:\/\/[^\s<>"']+$/i.test(u)?u.slice(0,500):''};
-const trackUrl=o=>location.origin+'/track?t='+encodeURIComponent(o.track);
+const trackUrl=o=>location.origin+location.pathname.replace(/[^/]*$/,'')+(location.hostname.endsWith('github.io')?'track.html':'track')+'?t='+encodeURIComponent(o.track);
 const PAYS=['Cash','GCash','Unpaid','Maya','Bank'];
 const ONLINE=['GCash','Maya','Bank'];const isOnline=p=>ONLINE.includes(p);
 const STATUS={new:'New',prep:'Preparing',ready:'Ready',done:'Done',void:'Voided'};
@@ -750,7 +750,7 @@ let ordF={day:today(),st:'active',kind:'store'},rng={k:'today',a:'',b:'',src:'al
 let unlocked=false;try{unlocked=sessionStorage.getItem('lp_admin')==='1'&&!!sessionStorage.getItem('lp_apin')}catch(e){}
 
 /* storage: Supabase (RPC behind shop passcode) + offline cache and outbox on this phone */
-const BETA=/beta|^localhost$|^127\.0\.0\.1$/.test(location.hostname),FN=BETA?'lpb_':'lp_';
+const BETA=/beta|^localhost$|^127\.0\.0\.1$|github\.io$/.test(location.hostname),FN=BETA?'lpb_':'lp_';
 if(BETA){document.documentElement.classList.add('beta');document.querySelector('meta[name=theme-color]').content='#0b6e75'}
 const SB='https://qbubwemdvwflxvxwesrl.supabase.co/rest/v1/rpc/',KEY='sb_publishable_zoqPKy4LSecdPN8d0M0mug_Rrejb0XR',LS=BETA?'larrys_pos_beta':'larrys_pos_v2';
 let C={rows:{},config:{},since:null,outbox:[]},online=null;

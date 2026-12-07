@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Track your Larry's order</title>
-<meta name="theme-color" content="#c8303d"><link rel="icon" href="/icon.svg"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#c8303d"><link rel="icon" href="icon.svg"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--red:#c8303d;--ink:#2a1b14;--mut:#7d6754;--bg:#f7f0dc;--card:#fffbf1;--line:#e8d6b1;--grn:#1d8452}
@@ -53,7 +53,7 @@ a{color:inherit}
 <main id="m"><div class="card empty mut">Loading your order…</div></main>
 <script>
 {
-const BETA=/beta|^localhost$|^127\.0\.0\.1$/.test(location.hostname);if(BETA)document.documentElement.classList.add('beta');
+const BETA=/beta|^localhost$|^127\.0\.0\.1$|github\.io$/.test(location.hostname);if(BETA)document.documentElement.classList.add('beta');
 const BASE='https://qbubwemdvwflxvxwesrl.supabase.co/rest/v1/rpc/',P=BETA?'lpb_':'lp_',KEY='sb_publishable_zoqPKy4LSecdPN8d0M0mug_Rrejb0XR';
 const rpc=async(fn,body)=>{const r=await fetch(BASE+P+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})});const tx=await r.text();if(!r.ok){let m=tx;try{m=JSON.parse(tx).message||tx}catch(e){}throw new Error(m)}return tx?JSON.parse(tx):null};
 const STAGES=[['confirmed','Order confirmed'],['preparing','Preparing your order'],['ready','Packed, waiting for rider'],['rider','Rider picked up'],['otw','On the way'],['delivered','Delivered']];
