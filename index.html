@@ -660,8 +660,8 @@ button.chip.dchip:not(.on){color:var(--mut)}
 .rchg{display:inline-block;font-size:12px;font-weight:600;background:#fff4d6;color:#7a5200;border:1px solid #f1d58a;border-radius:999px;padding:1px 9px;margin:4px 0 0;vertical-align:middle}
 .alog{border-top:1px dashed var(--line);padding:10px 0}.alog.new{background:linear-gradient(90deg,#fff4d6,transparent);margin:0 -10px;padding:10px}.achg{display:flex;gap:8px;align-items:center;font-size:14px;padding:6px 0}.achg .btn{flex:none}
 .stabs{display:flex;gap:6px;overflow-x:auto;position:sticky;top:var(--toph,64px);z-index:5;background:var(--bg);padding:8px 0;margin:0 0 10px;scrollbar-width:none;border-bottom:2px solid var(--line)}.stabs::-webkit-scrollbar{display:none}
-.stab{flex:none;border:0;background:none;font:600 15px Poppins,sans-serif;color:var(--mut);padding:10px 14px;border-radius:12px;min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer}.stab.on{background:var(--ink);color:#fff}
-.stn{font-size:12px;background:var(--line);color:var(--ink);border-radius:999px;padding:1px 8px}.stab.on .stn{background:#ffffff33;color:#fff}
+.stab{flex:none;border:0;background:none;font:600 15px Poppins,sans-serif;color:var(--mut);padding:10px 14px;border-radius:12px;min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer}.stab.on{background:var(--ink);color:var(--bg)}
+.stn{font-size:12px;background:var(--line);color:var(--ink);border-radius:999px;padding:1px 8px}.stab.on .stn{background:var(--bg);color:var(--ink)}
 .tsec[hidden]{display:none!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
