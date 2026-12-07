@@ -1,0 +1,193 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:01.814
+Welcome to Larry's POS.
+
+00:00:01.814 --> 00:00:13.184
+This short training shows the whole day: taking orders at the counter and online, the kitchen and the queue, delivery and what the customer sees, then inventory, expenses and the money.
+
+00:00:13.184 --> 00:00:17.979
+Open the app link on any phone, tablet or laptop, and enter the shop passcode.
+
+00:00:18.979 --> 00:00:20.817
+The sell screen shows the menu.
+
+00:00:20.817 --> 00:00:23.662
+Tap a sandwich to add it, and tap again for two.
+
+00:00:23.662 --> 00:00:26.567
+The small number shows how many are in the order.
+
+00:00:26.567 --> 00:00:29.176
+When the customer is done, tap Review order.
+
+00:00:30.176 --> 00:00:31.259
+Here's the order.
+
+00:00:31.259 --> 00:00:35.273
+Each item can have its own requests, like no onions or toasted.
+
+00:00:35.273 --> 00:00:37.950
+Type the customer's name or mobile number.
+
+00:00:37.950 --> 00:00:39.097
+Pick how they pay.
+
+00:00:39.097 --> 00:00:43.621
+For cash, tap the amount they handed you, and the app shows the change.
+
+00:00:43.621 --> 00:00:44.640
+Then tap Charge.
+
+00:00:45.640 --> 00:00:48.159
+The order is sent to the kitchen right away.
+
+00:00:48.159 --> 00:00:50.849
+The screen reminds you how much change to give.
+
+00:00:50.849 --> 00:00:54.856
+You can copy the receipt to send to the customer, then tap Next order.
+
+00:00:55.856 --> 00:00:58.722
+On a tablet or laptop it's the same, just bigger.
+
+00:00:58.722 --> 00:01:06.501
+The menu stays on the left, and the order, customer and payment stay open on the right, so you can finish an order without scrolling.
+
+00:01:07.501 --> 00:01:11.418
+For an online order, from Instagram or Messenger, tap Delivery.
+
+00:01:11.418 --> 00:01:14.589
+Add the customer's name, mobile number and address.
+
+00:01:14.589 --> 00:01:16.516
+Delivery orders are paid first.
+
+00:01:16.516 --> 00:01:23.604
+For GCash, take a photo of their receipt or upload the screenshot, and the app reads the reference number for you.
+
+00:01:23.604 --> 00:01:24.909
+You can also type it.
+
+00:01:25.909 --> 00:01:30.853
+After charging, tap Copy tracking link, and paste it into the chat with the customer.
+
+00:01:30.853 --> 00:01:35.040
+The link shows them their order live, from the kitchen until it arrives.
+
+00:01:36.040 --> 00:01:38.254
+If the internet drops, keep selling.
+
+00:01:38.254 --> 00:01:46.251
+Orders are saved on the device, and the dot at the top shows the connection: green is synced, yellow is uploading, red is offline.
+
+00:01:46.251 --> 00:01:49.757
+When the internet comes back, everything syncs by itself.
+
+00:01:50.757 --> 00:01:54.221
+In Kitchen and packing, every order appears as a ticket.
+
+00:01:54.221 --> 00:01:55.272
+Tap Start making.
+
+00:01:55.272 --> 00:02:00.034
+As each sandwich is finished, tick it, so the team knows exactly what's left.
+
+00:02:00.034 --> 00:02:03.003
+Delivery tickets show the address and the rider.
+
+00:02:04.003 --> 00:02:08.934
+On a tablet, the kitchen sees a board: to make, making, ready, and out for delivery.
+
+00:02:08.934 --> 00:02:13.219
+When an order is ready, a bell rings, and the counter calls the customer.
+
+00:02:14.219 --> 00:02:16.995
+The order queue lists every order by status.
+
+00:02:16.995 --> 00:02:21.348
+From here you can mark it ready, open the receipt, or edit the order.
+
+00:02:21.348 --> 00:02:26.080
+Voiding an order, or changing one that's already paid, needs the admin PIN.
+
+00:02:27.080 --> 00:02:34.899
+In the Delivery tab, one big button moves the order to the next step: preparing, packed, rider picked up, on the way, and delivered.
+
+00:02:34.899 --> 00:02:38.216
+Each tap updates the customer's tracking page instantly.
+
+00:02:39.216 --> 00:02:41.738
+This is what the customer sees on their phone.
+
+00:02:41.738 --> 00:02:45.904
+The steps fill in as you go, with the time of each update and their receipt.
+
+00:02:45.904 --> 00:02:49.029
+They don't need to message you asking where the order is.
+
+00:02:50.029 --> 00:02:52.817
+When it's delivered, the page shows a countdown.
+
+00:02:52.817 --> 00:02:59.959
+For privacy it closes fifteen minutes after delivery, and becomes a thank-you page with the menu and an order again button.
+
+00:02:59.959 --> 00:03:05.069
+If you switch on the thank-you coupon, a one-time code waits there for their next order.
+
+00:03:06.069 --> 00:03:07.875
+Optional: the QR loyalty card.
+
+00:03:07.875 --> 00:03:13.835
+Customers keep a card on their phone, and you scan it on any order to see their stamps and rewards.
+
+00:03:13.835 --> 00:03:17.327
+It's switched off until an admin turns it on in Customers.
+
+00:03:17.327 --> 00:03:20.939
+There's a separate video in Help that shows it step by step.
+
+00:03:21.939 --> 00:03:24.585
+Now the back office, with the admin PIN.
+
+00:03:24.585 --> 00:03:26.503
+In Inventory, tap Ingredient.
+
+00:03:26.503 --> 00:03:33.912
+Enter the name, like focaccia loaf, the unit, and the cost per unit, and set when to warn you that stock is low.
+
+00:03:33.912 --> 00:03:38.344
+Then add a recipe to each sandwich, so stock goes down as you sell.
+
+00:03:39.344 --> 00:03:45.956
+When supplies arrive, tap Receive, enter the quantity and what you paid, and it also logs the expense.
+
+00:03:45.956 --> 00:03:48.095
+Use Count after a physical count.
+
+00:03:48.095 --> 00:03:52.763
+In Menu and stock, set today's stock for each item, or mark it sold out.
+
+00:03:53.763 --> 00:04:00.241
+Log other expenses, like LPG or packaging, in Expenses, and tick if the cash came from the drawer.
+
+00:04:00.241 --> 00:04:03.480
+At closing, open Cash close and count the drawer.
+
+00:04:03.480 --> 00:04:07.843
+The app shows the expected cash, and whether you're over or short.
+
+00:04:08.843 --> 00:04:14.761
+The Dashboard shows today's sales, orders, best sellers, and how much came in as cash or GCash.
+
+00:04:14.761 --> 00:04:20.555
+Finance and tax shows profit for the month, and the estimated percentage tax for the quarter.
+
+00:04:21.555 --> 00:04:27.384
+In Setup, you can turn the little info tips on or off, and open the Help guide and changelog anytime.
+
+00:04:27.384 --> 00:04:31.598
+That's the whole day: take the order, cook, deliver, and count the money.
+
+00:04:31.598 --> 00:04:33.907
+Thank you, and happy selling at Larry's!
