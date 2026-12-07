@@ -81,6 +81,7 @@ function couponCard(o){const c=o&&o.coupon;if(!c||c.used)return'';const left=num
    <label class="cb"><input type="checkbox" name="ok"> Send me Larry's promos and new menu news</label>
    <button class="btn" type="submit">Save my coupon</button><div class="mut" id="cmsg" style="font-size:13px"></div>
    <p class="mut" style="font-size:12px;margin:6px 0 0">We use your number only to find your coupon and orders. You can ask us to remove it anytime.</p></form>`}</div>`}
+const cardBtn=o=>o&&o.card&&/^[A-Z0-9]{16,32}$/.test(o.card)?`<a class="btn btnb" href="wallet.html?w=${o.card}">Open my Larry's loyalty card (QR)</a>`:'';
 function closeNote(o){const ex=num(o.expiresAt);if(!ex)return `<p class="note">For your privacy, this page closes 15 minutes after your order is delivered.</p>`;
  const left=Math.max(0,ex-(Date.now()+SKEW)),mm=Math.floor(left/60000),ss=Math.floor(left%60000/1000);
  return `<p class="note">Delivered at ${esc(tm(o.deliveredAt))}. For your privacy, this page closes at <b>${esc(tm(ex))}</b> <span id="cd">(${mm}:${String(ss).padStart(2,'0')} left)</span>. Your coupon stays below and on the next page.</p>`}
@@ -89,7 +90,7 @@ function draw(o,stale){const D=o.delivery||{},st=o.status==='void'?'void':(D.sta
  m.innerHTML=`<div class="card"><div class="mut">Order #${esc(o.no)}${o.customer?' · '+esc(o.customer):''}</div>
  ${st==='void'?`<div class="stage" style="color:var(--red)">This order was cancelled</div><p class="mut">Please contact the store if you have questions.</p>`:`<div class="stage">${esc((STAGES[si]||STAGES[0])[1])}</div>${o.pre&&o.pre.due&&st!=='delivered'?`<div>Scheduled for: <b>${esc(new Date(num(o.pre.due)).toLocaleString('en-PH',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</b></div>`:''}${D.eta&&st!=='delivered'?`<div>Estimated arrival: <b>${esc(D.eta)}</b></div>`:''}
  <ul class="steps">${STAGES.map((x,i)=>`<li class="${i<=si?'on':''} ${i===si?'cur':''}"><span>${esc(x[1])}</span></li>`).join('')}</ul>`}${closeNote(o)}</div>
- ${st==='delivered'?couponCard(o):''}
+ ${st==='delivered'?couponCard(o):''}${cardBtn(o)}
  ${link&&st!=='delivered'&&st!=='void'?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Track your rider${D.courier?' ('+esc(D.courier)+')':''}</a>`:''}
  ${ups.length>1?`<div class="card"><h1 style="font-size:24px;margin-bottom:8px">Updates</h1><ul class="up">${ups.map(u=>`<li><time>${esc(tm(u.t))}</time><span>${esc(u.msg)}</span></li>`).join('')}</ul></div>`:''}
  <div class="card"><h1 style="font-size:24px;margin-bottom:8px">Your receipt</h1>
@@ -104,7 +105,7 @@ async function thanks(o,msg){if(document.activeElement&&document.activeElement.c
  if(!MENU)try{MENU=await rpc('public_menu')}catch(e){MENU=[]}
  const first=o&&o.first?esc(o.first):'';
  m.innerHTML=`<div class="card hero"><h1>Thank you${first?', '+first:''}!</h1><p style="font-size:18px;margin:6px 0 0">${o?'We hope you enjoyed your Larry\'s. ':''}See you on your next meal!</p>${o?`<p class="mut" style="font-size:13px;margin:8px 0 0">Order #${esc(o.no)} was delivered. For your privacy, its details are no longer shown here.</p>`:msg?`<p class="mut" style="font-size:13px;margin:8px 0 0">${esc(msg)}</p>`:''}</div>
- ${o?couponCard(o):''}
+ ${o?couponCard(o):''}${cardBtn(o)}
  <a class="btn" href="${IG}" target="_blank" rel="noopener">Order again on Instagram</a>
  <a class="btn btnb" href="${MAIL}">Order by email</a>
  ${MENU&&MENU.length?`<div class="card"><h1 style="font-size:24px;margin-bottom:8px">Our menu</h1>${MENU.map(i=>`<div class="mi"><div><b>${esc(i.code)}</b> ${esc(i.name)}${i.soldOut?' <span class="so">sold out today</span>':''}${i.desc?`<div class="mut" style="font-size:13px">${esc(i.desc)}</div>`:''}</div><b class="nw">${peso(i.price)}</b></div>`).join('')}</div>`:''}
@@ -113,7 +114,7 @@ function wire(){m.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>
  const f=document.getElementById('claim');if(f)f.onsubmit=async e=>{e.preventDefault();const fd=new FormData(f),msg=document.getElementById('cmsg'),btn=f.querySelector('button');
   const ph=String(fd.get('ph')||'').replace(/\D/g,'');if(!/^(09\d{9}|639\d{9}|9\d{9})$/.test(ph)){msg.textContent='Please enter your mobile number, e.g. 0917 123 4567.';return}
   btn.disabled=true;msg.textContent='Saving…';
-  try{await rpc('track_claim',{t,nm:String(fd.get('nm')||'').slice(0,60),ph,em:String(fd.get('em')||'').trim().slice(0,80),ok:!!fd.get('ok')});CLAIMED=true;document.activeElement.blur();LAST&&(LAST.known=true);LAST&&LAST.expired?thanks(LAST):LAST&&draw(LAST)}
+  try{const cr=await rpc('track_claim',{t,nm:String(fd.get('nm')||'').slice(0,60),ph,em:String(fd.get('em')||'').trim().slice(0,80),ok:!!fd.get('ok')});CLAIMED=true;document.activeElement.blur();LAST&&(LAST.known=true);if(cr&&cr.card&&LAST)LAST.card=cr.card;LAST&&LAST.expired?thanks(LAST):LAST&&draw(LAST)}
   catch(err){btn.disabled=false;msg.textContent=/expired/.test(err.message)?'Sorry, this coupon has expired.':/phone/.test(err.message)?'Please check your mobile number.':/email/.test(err.message)?'Please check your email.':'Could not save right now. Please try again.'}}}
 function tick(){clearInterval(TIMER);TIMER=setInterval(()=>{const o=LAST;if(!o||o.expired||!num(o.expiresAt))return;const left=num(o.expiresAt)-(Date.now()+SKEW);if(left<=0){clearInterval(TIMER);load();return}const e=document.getElementById('cd');if(e)e.textContent=`(${Math.floor(left/60000)}:${String(Math.floor(left%60000/1000)).padStart(2,'0')} left)`},1000)}
 load();setInterval(()=>{if(!document.hidden&&!(LAST&&LAST.expired))load()},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
